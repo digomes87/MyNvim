@@ -178,6 +178,8 @@ return {
         'gofumpt',
         'goimports',
         'delve',
+        'java-debug-adapter',
+        'java-test',
       })
 
       require('mason-tool-installer').setup { ensure_installed = ensure_installed }

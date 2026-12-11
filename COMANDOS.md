@@ -143,6 +143,17 @@ horizontal, `V` em vertical, `q` fecha.
 | `Space b`          | Breakpoint                 |
 | `Space B`          | Breakpoint condicional     |
 
+## Java (em arquivos `.java`)
+
+| Atalho     | Ação                           |
+| ---------- | ------------------------------ |
+| `Space jo` | Organize imports               |
+| `Space jv` | Extract variable (Normal/Vis.) |
+| `Space jc` | Extract constant (Normal/Vis.) |
+| `Space jm` | Extract method (Visual)        |
+| `Space jt` | Rodar teste do método atual    |
+| `Space jT` | Rodar testes da classe         |
+
 ## Temas ⭐
 
 | Atalho     | Ação                                                                  |
@@ -184,4 +195,5 @@ Comandos do shell (zsh), definidos em `~/.zshrc`:
 - `lua/kickstart/plugins/gitsigns.lua` — git
 - `lua/custom/plugins/toggleterm.lua` — terminal
 - `lua/kickstart/plugins/debug.lua` — DAP
+- `lua/custom/plugins/jdtls.lua` — Java
 - `lua/custom/theme.lua` — temas

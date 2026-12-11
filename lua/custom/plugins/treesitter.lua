@@ -28,6 +28,7 @@ return {
         'gomod',
         'gowork',
         'gosum',
+        'java',
       },
       auto_install = true,
       highlight = {
