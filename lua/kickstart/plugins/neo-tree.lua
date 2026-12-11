@@ -21,6 +21,27 @@ return {
   ---@module 'neo-tree'
   ---@type neotree.Config
   opts = {
+    default_component_configs = {
+      indent = {
+        with_expanders = true,
+        expander_collapsed = '',
+        expander_expanded = '',
+      },
+      modified = { symbol = '●' },
+      git_status = {
+        symbols = {
+          added = '✚',
+          modified = '',
+          deleted = '✖',
+          renamed = '󰁕',
+          untracked = '',
+          ignored = '',
+          unstaged = '󰄱',
+          staged = '',
+          conflict = '',
+        },
+      },
+    },
     filesystem = {
       window = {
         mappings = {

@@ -28,6 +28,7 @@ require('lazy').setup({
   require 'kickstart.plugins.neo-tree',
   require 'kickstart.plugins.indent_line',
   require 'kickstart.plugins.lint',
+  require 'kickstart.plugins.gitsigns',
 
   -- Um arquivo por plugin em lua/custom/plugins/
   { import = 'custom.plugins' },

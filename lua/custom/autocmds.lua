@@ -18,8 +18,12 @@ local python_hl = {
 }
 
 vim.api.nvim_create_autocmd('ColorScheme', {
+  group = vim.api.nvim_create_augroup('custom-highlights', { clear = true }),
   pattern = '*',
   callback = function()
+    -- Laranja: println/printf builtin em Go
+    vim.api.nvim_set_hl(0, 'goBuiltinPrint', { fg = '#ff9e64', underline = true })
+
     local name = vim.g.colors_name or ''
     local palette
     for prefix, colors in pairs(python_hl) do
@@ -31,18 +35,12 @@ vim.api.nvim_create_autocmd('ColorScheme', {
     if not palette then return end
     vim.api.nvim_set_hl(0, '@punctuation.special.python', { fg = palette.punct, bold = true })
     vim.api.nvim_set_hl(0, '@variable.python', { fg = palette.var, bold = true })
-    vim.api.nvim_set_hl(0, 'goBuiltinPrint', { fg = '#ff9e64', underline = true }) -- laranja: println/printf builtin em Go
   end,
-})
-
--- Fallback caso o tema em uso não case com nenhum prefixo da lista acima
-vim.api.nvim_create_autocmd('ColorScheme', {
-  pattern = '*',
-  callback = function() vim.api.nvim_set_hl(0, 'goBuiltinPrint', { fg = '#ff9e64', underline = true }) end,
 })
 
 -- Configuração específica para C/C++
 vim.api.nvim_create_autocmd('FileType', {
+  group = vim.api.nvim_create_augroup('cpp-indent', { clear = true }),
   pattern = { 'c', 'cpp' },
   callback = function()
     vim.opt_local.tabstop = 4
@@ -59,6 +57,7 @@ vim.api.nvim_create_autocmd('FileType', {
 
 -- Desativar treesitter no markdown
 vim.api.nvim_create_autocmd('FileType', {
+  group = vim.api.nvim_create_augroup('markdown-no-ts', { clear = true }),
   pattern = { 'markdown' },
   callback = function(ev)
     if vim.api.nvim_buf_is_valid(ev.buf) then pcall(vim.treesitter.stop, ev.buf) end
@@ -66,22 +65,43 @@ vim.api.nvim_create_autocmd('FileType', {
 })
 
 -- Preview de imagens no Kitty
+local preview_images = {}
+local image_group = vim.api.nvim_create_augroup('image-preview', { clear = true })
+
 vim.api.nvim_create_autocmd('BufEnter', {
-  group = vim.api.nvim_create_augroup('image-preview', { clear = true }),
+  group = image_group,
   pattern = { '*.png', '*.jpg', '*.jpeg', '*.gif', '*.webp', '*.bmp' },
-  callback = function()
+  callback = function(ev)
     if vim.env.TERM ~= 'xterm-kitty' then return end
     local ok, image = pcall(require, 'image')
     if not ok then return end
     vim.schedule(function()
-      local path = vim.api.nvim_buf_get_name(0)
+      if not vim.api.nvim_buf_is_valid(ev.buf) then return end
+      if preview_images[ev.buf] then
+        pcall(function() preview_images[ev.buf]:clear() end)
+        preview_images[ev.buf] = nil
+      end
+      local path = vim.api.nvim_buf_get_name(ev.buf)
       local img = image.from_file(path, {
-        buffer = vim.api.nvim_get_current_buf(),
+        buffer = ev.buf,
         window = vim.api.nvim_get_current_win(),
         with_virtual_padding = true,
       })
-      if img then img:render() end
+      if img then
+        img:render()
+        preview_images[ev.buf] = img
+      end
     end)
+  end,
+})
+
+vim.api.nvim_create_autocmd('BufDelete', {
+  group = image_group,
+  callback = function(ev)
+    if preview_images[ev.buf] then
+      pcall(function() preview_images[ev.buf]:clear() end)
+      preview_images[ev.buf] = nil
+    end
   end,
 })
 
@@ -116,29 +136,29 @@ vim.api.nvim_create_autocmd('BufWinEnter', {
 --    digitado com Ctrl-], etc.) fica sublinhado em laranja — o correto em Go
 --    é fmt.Println (P maiúsculo); o builtin escreve no stderr e não é o que
 --    você quer.
+local go_print_group = vim.api.nvim_create_augroup('go-builtin-print', { clear = true })
+
 vim.api.nvim_create_autocmd('FileType', {
-  group = vim.api.nvim_create_augroup('go-builtin-print', { clear = true }),
+  group = go_print_group,
   pattern = 'go',
   callback = function(ev)
     vim.api.nvim_buf_call(ev.buf, function()
       vim.cmd [[iabbrev <buffer> println fmt.Println]]
       vim.cmd [[iabbrev <buffer> printf fmt.Printf]]
     end)
-
-    vim.fn.matchadd('goBuiltinPrint', [[\v<prin(tln|tf)>\ze\s*\(]]) -- ignora fmt.Println (P maiúsculo não casa) e println sem (
   end,
 })
 
--- Atualiza o destaque conforme o código muda (o matchadd sozinho cobre o
--- buffer inteiro; só revalidamos ao entrar no buffer/mudar texto)
-vim.api.nvim_create_autocmd({ 'BufEnter', 'TextChanged', 'InsertLeave' }, {
-  group = vim.api.nvim_create_augroup('go-builtin-print-refresh', { clear = true }),
-  pattern = '*.go',
-  callback = function()
+-- matchadd é por janela: limpa sempre ao trocar de buffer e só ativa em arquivos Go
+vim.api.nvim_create_autocmd({ 'BufWinEnter', 'BufEnter', 'FileType' }, {
+  group = go_print_group,
+  callback = function(ev)
     for _, m in ipairs(vim.fn.getmatches()) do
       if m.group == 'goBuiltinPrint' then vim.fn.matchdelete(m.id) end
     end
-    vim.fn.matchadd('goBuiltinPrint', [[\v<prin(tln|tf)>\ze\s*\(]])
+    if vim.bo[ev.buf].filetype == 'go' then
+      vim.fn.matchadd('goBuiltinPrint', [[\v<prin(tln|tf)>\ze\s*\(]])
+    end
   end,
 })
 

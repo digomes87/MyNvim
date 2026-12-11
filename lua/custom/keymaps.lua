@@ -27,12 +27,11 @@ vim.keymap.set('n', '<leader>e', '<cmd>Neotree toggle<CR>', { desc = '[E]xplorad
 vim.keymap.set('n', '<leader>ct', function() require('custom.theme').cycle(1) end, { desc = 'Próximo tema' })
 vim.keymap.set('n', '<leader>cs', function() require('custom.theme').picker() end, { desc = 'Selecionar tema (preview)' })
 
--- Recarrega arquivos alterados fora do nvim (ex.: edits do ZCode) e
--- reinicia o LSP (gopls etc.) — resolve diagnósticos desatualizados
--- tipo missingfieldormethod sem precisar fechar o nvim
+-- Recarrega arquivos alterados fora do nvim e reinicia o LSP
 vim.keymap.set('n', '<leader>lR', function()
   vim.cmd 'checktime'
-  vim.cmd 'LspRestart'
+  local ok = pcall(vim.cmd, 'lsp restart')
+  if not ok then pcall(vim.cmd, 'LspRestart') end
   vim.notify('Buffers recarregados e LSP reiniciado', vim.log.levels.INFO)
 end, { desc = 'Recarregar arquivos + reiniciar LSP' })
 

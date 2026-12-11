@@ -6,5 +6,5 @@ return {
   ---@module 'todo-comments'
   ---@type TodoOptions
   ---@diagnostic disable-next-line: missing-fields
-  opts = { signs = false },
+  opts = { signs = true },
 }

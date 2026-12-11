@@ -55,6 +55,17 @@ return {
       },
     }
 
+    local dap_signs = {
+      DapBreakpoint = { text = '', texthl = 'DiagnosticError' },
+      DapBreakpointCondition = { text = '', texthl = 'DiagnosticWarn' },
+      DapBreakpointRejected = { text = '', texthl = 'DiagnosticError' },
+      DapLogPoint = { text = '󰰎', texthl = 'DiagnosticInfo' },
+      DapStopped = { text = '󰁕', texthl = 'DiagnosticWarn', linehl = 'Visual', numhl = 'DiagnosticWarn' },
+    }
+    for name, sign in pairs(dap_signs) do
+      vim.fn.sign_define(name, sign)
+    end
+
     dap.listeners.after.event_initialized['dapui_config'] = dapui.open
     dap.listeners.before.event_terminated['dapui_config'] = dapui.close
     dap.listeners.before.event_exited['dapui_config'] = dapui.close

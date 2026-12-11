@@ -2,22 +2,23 @@ return {
   {
     'akinsho/toggleterm.nvim',
     version = '*',
+    cmd = { 'ToggleTerm', 'TermExec' },
+    keys = {
+      { '<C-/>', '<cmd>ToggleTerm direction=horizontal<CR>', mode = { 'n', 'i', 't' }, desc = 'Toggle terminal' },
+      { '<C-_>', '<cmd>ToggleTerm direction=horizontal<CR>', mode = { 'n', 'i', 't' }, desc = 'Toggle terminal' },
+    },
     config = function()
       require('toggleterm').setup {
         size = 18, -- Tamanho do split (altura)
-        open_mapping = [[<c-\>]], -- Atalho padrão para alternar (opcional)
         hide_numbers = true, -- Esconder números de linha no terminal
         shade_filetypes = {},
         shade_terminals = true,
         start_in_insert = true,
-        insert_mappings = true, -- Permite usar o mapeamento de abertura no modo insert
         persist_size = true,
-        direction = 'horizontal', -- O usuário pediu split horizontal
+        direction = 'horizontal',
         close_on_exit = true, -- Fechar janela quando o processo sair
         shell = vim.o.shell, -- Usa o shell padrão
       }
-
-      vim.keymap.set('n', '<leader>tt', '<cmd>ToggleTerm direction=horizontal<CR>', { desc = '[T]oggle [T]erminal (Horizontal)' })
 
       local function set_terminal_keymaps()
         local opts = { buffer = 0 }

@@ -1,10 +1,18 @@
 local M = {}
-local state = {} -- { [bufnr] = { page, total, path, img } }
+local state = {} -- { [bufnr] = { page, total, path, img, tmp_png, req_id } }
+local ns = vim.api.nvim_create_namespace 'pdf-indicator'
+
+local function cleanup_tmp(s)
+  if s and s.tmp_png then
+    pcall(os.remove, s.tmp_png)
+    s.tmp_png = nil
+  end
+end
 
 local function get_page_count(path)
   if vim.fn.executable 'pdfinfo' == 0 then return 1 end
   local out = vim.fn.system { 'pdfinfo', path }
-  return tonumber(out:match('Pages:%s*(%d+)')) or 1
+  return tonumber(out:match 'Pages:%s*(%d+)') or 1
 end
 
 local function render(bufnr, page)
@@ -16,54 +24,76 @@ local function render(bufnr, page)
     return
   end
 
-  if s.img then
-    pcall(function() s.img:clear() end)
-    s.img = nil
-  end
-
+  s.req_id = (s.req_id or 0) + 1
+  local req_id = s.req_id
   local tmp = vim.fn.tempname()
-  vim.fn.system {
-    'pdftoppm', '-r', '200',
-    '-f', tostring(page), '-l', tostring(page),
-    '-png', '-singlefile',
-    s.path, tmp,
-  }
-
   local png = tmp .. '.png'
-  if vim.fn.filereadable(png) == 0 then
-    vim.notify(string.format('[pdf] falha ao converter página %d', page), vim.log.levels.WARN)
-    return
-  end
 
-  local winid = vim.api.nvim_get_current_win()
-  local win_width = vim.api.nvim_win_get_width(winid)
-  local win_height = vim.api.nvim_win_get_height(winid)
+  vim.system({
+    'pdftoppm',
+    '-r',
+    '200',
+    '-f',
+    tostring(page),
+    '-l',
+    tostring(page),
+    '-png',
+    '-singlefile',
+    s.path,
+    tmp,
+  }, {}, function()
+    vim.schedule(function()
+      local cur = state[bufnr]
+      if not cur or cur.req_id ~= req_id or not vim.api.nvim_buf_is_valid(bufnr) then
+        pcall(os.remove, png)
+        return
+      end
 
-  local img = image.from_file(png, {
-    buffer = bufnr,
-    window = winid,
-    with_virtual_padding = true,
-  })
-  if not img then
-    vim.notify('[pdf] image.from_file retornou nil', vim.log.levels.WARN)
-    return
-  end
+      if vim.fn.filereadable(png) == 0 then
+        vim.notify(string.format('[pdf] falha ao converter página %d', page), vim.log.levels.WARN)
+        return
+      end
 
-  img:render({ x = 0, y = 0, width = win_width, height = win_height - 1 })
-  s.img = img
-  s.page = page
+      if cur.img then
+        pcall(function() cur.img:clear() end)
+        cur.img = nil
+      end
+      cleanup_tmp(cur)
+      cur.tmp_png = png
 
-  local ns = vim.api.nvim_create_namespace 'pdf-indicator'
-  vim.api.nvim_buf_clear_namespace(bufnr, ns, 0, -1)
-  vim.api.nvim_buf_set_extmark(bufnr, ns, 0, 0, {
-    virt_text = { { string.format(' página %d / %d ', page, s.total), 'Comment' } },
-    virt_text_pos = 'right_align',
-  })
+      local winid = vim.fn.bufwinid(bufnr)
+      if winid == -1 then return end
+      local win_width = vim.api.nvim_win_get_width(winid)
+      local win_height = vim.api.nvim_win_get_height(winid)
+
+      local img = image.from_file(png, {
+        buffer = bufnr,
+        window = winid,
+        with_virtual_padding = true,
+      })
+      if not img then
+        vim.notify('[pdf] image.from_file retornou nil', vim.log.levels.WARN)
+        return
+      end
+
+      img:render { x = 0, y = 0, width = win_width, height = win_height - 1 }
+      cur.img = img
+      cur.page = page
+
+      vim.api.nvim_buf_clear_namespace(bufnr, ns, 0, -1)
+      vim.api.nvim_buf_set_extmark(bufnr, ns, 0, 0, {
+        virt_text = { { string.format(' página %d / %d ', page, cur.total), 'Comment' } },
+        virt_text_pos = 'right_align',
+      })
+    end)
+  end)
 end
 
 function M.setup()
+  local pdf_group = vim.api.nvim_create_augroup('pdf-viewer', { clear = true })
+
   vim.api.nvim_create_autocmd('BufReadPost', {
-    group = vim.api.nvim_create_augroup('pdf-viewer', { clear = true }),
+    group = pdf_group,
     pattern = '*.pdf',
     callback = function()
       if vim.env.TERM ~= 'xterm-kitty' then return end
@@ -128,9 +158,11 @@ function M.setup()
   })
 
   vim.api.nvim_create_autocmd('BufDelete', {
+    group = pdf_group,
     callback = function(ev)
       local s = state[ev.buf]
       if s and s.img then pcall(function() s.img:clear() end) end
+      cleanup_tmp(s)
       state[ev.buf] = nil
     end,
   })

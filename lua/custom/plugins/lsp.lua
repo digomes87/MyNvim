@@ -37,8 +37,11 @@ return {
               group = highlight_augroup,
               callback = vim.lsp.buf.clear_references,
             })
+            local detach_augroup = vim.api.nvim_create_augroup('kickstart-lsp-detach', { clear = false })
             vim.api.nvim_create_autocmd('LspDetach', {
-              group = vim.api.nvim_create_augroup('kickstart-lsp-detach', { clear = true }),
+              group = detach_augroup,
+              buffer = event.buf,
+              once = true,
               callback = function(event2)
                 vim.lsp.buf.clear_references()
                 vim.api.nvim_clear_autocmds { group = 'kickstart-lsp-highlight', buffer = event2.buf }
@@ -60,7 +63,6 @@ return {
 
       local servers = {
         pyright = {
-          cmd = { vim.fn.stdpath 'data' .. '/mason/bin/pyright-langserver', '--stdio' },
           filetypes = { 'python' },
           on_init = function(client) client:notify('workspace/didChangeConfiguration', { settings = client.config.settings }) end,
           settings = {
@@ -112,11 +114,7 @@ return {
           },
         },
         clangd = {
-          cmd = { vim.fn.stdpath 'data' .. '/mason/bin/clangd' },
           filetypes = { 'c', 'cpp' },
-          init_options = {
-            compilationDatabasePath = 'build',
-          },
         },
 
         texlab = {
@@ -125,7 +123,7 @@ return {
               build = {
                 executable = 'latexmk',
                 args = { '-pdf', '-interaction=nonstop', '-synctex=1', '%f' },
-                onSave = true,
+                onSave = false, -- Compilação fica sob responsabilidade do VimTeX
               },
             },
           },
@@ -158,10 +156,11 @@ return {
             ['rust-analyzer'] = {
               checkOnSave = true,
               check = {
-                command = 'clippy',
+                command = 'check', -- Mais rápido que clippy a cada save
               },
               cargo = {
                 allFeatures = true,
+                targetDir = true, -- Usa target/rust-analyzer para não brigar pelo lock do target/ com o terminal
               },
             },
           },
@@ -173,6 +172,9 @@ return {
         'stylua',
         'ruff',
         'markdownlint',
+        'checkmake',
+        'prettier',
+        'shfmt',
         'gofumpt',
         'goimports',
         'delve',

@@ -1,8 +1,7 @@
 -- Autocomplete (blink.cmp) e engine de snippets (LuaSnip).
 return {
   'saghen/blink.cmp',
-  lazy = false,
-  priority = 1000,
+  event = 'InsertEnter',
   version = '1.*',
   dependencies = {
     {
@@ -36,6 +35,6 @@ return {
       default = { 'lsp', 'path', 'snippets', 'buffer' },
     },
     snippets = { preset = 'luasnip' },
-    fuzzy = { implementation = 'lua' },
+    fuzzy = { implementation = 'prefer_rust_with_warning' },
   },
 }

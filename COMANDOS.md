@@ -56,10 +56,26 @@ Os mnemônicos `[S]earch` continuam valendo:
 Dentro do explorador: `a` cria, `d` deleta, `r` renomeia, `H` abre em split
 horizontal, `V` em vertical, `q` fecha.
 
+**Criar com `a` — o local depende do cursor:**
+
+| Cursor em cima de…      | Onde cria                       |
+| ----------------------- | ------------------------------- |
+| Pasta                   | **Dentro** dela                 |
+| Arquivo                 | Do lado (mesmo diretório dele)  |
+| Raiz (nome do projeto)  | Na raiz do projeto              |
+
+- `a` → `nova_pasta/meu_arquivo.rs` + `Enter` → cria a pasta **e** o arquivo (diretórios intermediários vão junto)
+- `a` → `nova_pasta/` (barra no final) → cria só a pasta vazia
+- `Esc` no prompt cancela sem criar nada
+- `R` atualiza o tree se algo novo não aparecer
+
 ## Edição
 
 | Atalho          | Ação                                           |
 | --------------- | ---------------------------------------------- |
+| `y` / `yy`      | Copiar seleção / linha inteira (nativo do Vim) |
+| `d` / `dd`      | Recortar seleção / linha inteira (nativo do Vim) |
+| `p` / `P`       | Colar depois / antes do cursor (nativo do Vim) |
 | `gcc`           | Comentar/descomentar a linha                   |
 | `gc` (seleção)  | Comentar/descomentar a seleção                 |
 | `Space y`       | Copiar para a área de transferência do sistema |
@@ -75,6 +91,9 @@ horizontal, `V` em vertical, `q` fecha.
 | `Ctrl+h/j/k/l` | Foco para janela à esquerda/baixo/cima/direita |
 | `Space q`      | Diagnósticos na quickfix                       |
 | `Ctrl+o`       | Voltar na pilha de navegação                   |
+| `zz`           | Linha do cursor no meio da tela                |
+| `zt` / `zb`    | Linha do cursor no topo / embaixo              |
+| `z.` / `z<CR>` / `z-` | Igual a `zz`/`zt`/`zb`, mas vai pro 1º caractere não-branco |
 
 ## LSP (com um arquivo de código aberto)
 
@@ -109,11 +128,10 @@ horizontal, `V` em vertical, `q` fecha.
 
 ## Terminal
 
-| Atalho     | Ação                                  |
-| ---------- | ------------------------------------- |
-| `Ctrl+\`   | Alternar terminal                     |
-| `Space tt` | Terminal horizontal                   |
-| `Esc Esc`  | Sair do modo terminal (para o Normal) |
+| Atalho    | Ação                                         |
+| --------- | -------------------------------------------- |
+| `Ctrl+/`  | Abrir/esconder terminal (Normal/Insert/Term) |
+| `Esc Esc` | Sair do modo terminal (para o Normal)        |
 
 ## Debug (DAP)
 
@@ -135,6 +153,19 @@ horizontal, `V` em vertical, `q` fecha.
 O último tema aplicado fica salvo e é restaurado no próximo startup —
 trocar com `Space ct`/`Space cs` já fixa (persistência em
 `lua/custom/theme.lua`, gravando em `stdpath('state')/theme`).
+
+## Animes (ani-cli, no terminal — não é atalho do nvim) ⭐
+
+Comandos do shell (zsh), definidos em `~/.zshrc`:
+
+| Comando            | Ação                                                     |
+| ------------------ | -------------------------------------------------------- |
+| `anilist`          | Escolher da sua lista pessoal (`~/.anime-list`) e assistir |
+| `aniadd "nome"`    | Adicionar anime à lista                                   |
+| `ani-cli -c`       | Continuar assistindo (menu com todo o histórico)          |
+| `ani-cli "busca"`  | Buscar e assistir (retoma de onde parou)                  |
+| `ani-cli -d "..."` | Baixar em vez de assistir                                 |
+| `ani-cli -D`       | Remover entradas do histórico                             |
 
 ## Autocomplete (blink.cmp)
 

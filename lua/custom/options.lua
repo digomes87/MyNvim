@@ -1,21 +1,4 @@
--- Configurações pessoais de opções e paths
--- Mantém swap/shada/undo dentro do diretório de configuração
-
-local config_dir = vim.fn.stdpath 'config'
-
-local swap_dir = config_dir .. '/.swap//'
-vim.fn.mkdir(swap_dir, 'p')
-vim.opt.directory = swap_dir
-
-local shada_dir = config_dir .. '/.state/shada'
-vim.fn.mkdir(shada_dir, 'p')
-vim.opt.shadafile = shada_dir .. '/main.shada'
-
-local undo_dir = config_dir .. '/.undo//'
-vim.fn.mkdir(undo_dir, 'p')
-vim.opt.undodir = undo_dir
-
--- Opções gerais
+-- Opções gerais (swap/undo/shada usam o padrão do Neovim em stdpath('state'))
 vim.o.number = true
 vim.o.mouse = 'a'
 vim.o.showmode = false

@@ -3,6 +3,7 @@
 return {
   {
     'nvim-treesitter/nvim-treesitter',
+    main = 'nvim-treesitter.configs',
     lazy = false,
     build = ':TSUpdate',
     opts = {
@@ -22,7 +23,6 @@ return {
         'query',
         'vim',
         'vimdoc',
-        'latex',
         'rust',
         'go',
         'gomod',
@@ -33,7 +33,7 @@ return {
       highlight = {
         enable = true,
         additional_vim_regex_highlighting = { 'ruby' },
-        disable = { 'markdown', 'markdown_inline' },
+        disable = { 'markdown', 'markdown_inline', 'latex' },
       },
       indent = { enable = true, disable = { 'ruby' } },
     },

@@ -31,11 +31,24 @@ return {
       default_format_opts = {
         lsp_format = 'fallback', -- Use external formatters if configured below, otherwise use LSP formatting. Set to `false` to disable LSP formatting entirely.
       },
+      formatters = {
+        shfmt = {
+          prepend_args = { '-i', '4' },
+        },
+      },
       formatters_by_ft = {
         lua = { 'stylua' },
         python = { 'ruff_format', 'ruff_organize_imports' },
         rust = { 'rustfmt' },
         go = { 'goimports', 'gofumpt' },
+        html = { 'prettier' },
+        json = { 'prettier' },
+        yaml = { 'prettier' },
+        markdown = { 'prettier' },
+        sh = { 'shfmt' },
+        bash = { 'shfmt' },
+        terraform = { 'terraform_fmt' },
+        tf = { 'terraform_fmt' },
       },
     },
   },

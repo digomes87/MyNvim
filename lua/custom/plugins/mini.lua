@@ -1,4 +1,4 @@
--- Coleção mini.nvim: textobjects, surround, comment e statusline.
+-- Coleção mini.nvim: textobjects e surround.
 return {
   'nvim-mini/mini.nvim',
   config = function()
@@ -23,12 +23,5 @@ return {
     -- - sd'   - [S]urround [D]elete [']quotes
     -- - sr)'  - [S]urround [R]eplace [)] ['']
     require('mini.surround').setup()
-    require('mini.comment').setup()
-
-    local statusline = require 'mini.statusline'
-    statusline.setup { use_icons = vim.g.have_nerd_font }
-
-    ---@diagnostic disable-next-line: duplicate-set-field
-    statusline.section_location = function() return '%2l:%-2v' end
   end,
 }
